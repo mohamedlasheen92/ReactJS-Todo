@@ -15,6 +15,7 @@ const TodoList = () => {
   // *** States
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isRemoveModalOpen, setIsRemoveModalOpen] = useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [updatedTodo, setUpdatedTodo] = useState<ITodo>({
     id: 0,
     documentId: '',
@@ -27,9 +28,16 @@ const TodoList = () => {
     title: '',
     description: ''
   });
+  const [addedTodo, setAddedTodo] = useState<ITodo>({
+    id: 0,
+    documentId: '',
+    title: '',
+    description: ''
+  });
   const [queryVersion, setQueryVersion] = useState<boolean>(false);
   const [isEditing, setIsEditing] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
 
   const dataStr = localStorage.getItem('loggedInUser');
   const userData = dataStr ? JSON.parse(dataStr) : null;
@@ -56,6 +64,16 @@ const TodoList = () => {
     setIsEditModalOpen(true);
     setUpdatedTodo(todo);
   }
+  const closeAddModal = () => {
+    setIsAddModalOpen(false);
+  }
+  const openAddModal = () => {
+    setAddedTodo({
+      title: '',
+      description: ''
+    })
+    setIsAddModalOpen(true);
+  }
   const handleEditing = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const { title, description, documentId } = updatedTodo;
@@ -76,10 +94,43 @@ const TodoList = () => {
       setIsEditing(false);
     }
   }
+  const handleAdding = async (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    console.log(addedTodo);
+    const { title, description } = addedTodo;
+    try {
+      setIsAdding(true);
+      const { status } = await axiosInstance.post(`/api/todos`,
+        {
+          data: {
+            title, description, user: { "connect": userData.user.documentId }
+          }
+        }, {
+        headers: {
+          Authorization: `Bearer ${userData.jwt}`
+        }
+      })
+      if (status === 201) {
+        setQueryVersion(!queryVersion);
+        closeAddModal();
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setIsAdding(false);
+    }
+  }
   const handleOnchange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = event.target;
     setUpdatedTodo({
       ...updatedTodo,
+      [name]: value
+    })
+  }
+  const handleOnchangeAddition = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = event.target;
+    setAddedTodo({
+      ...addedTodo,
       [name]: value
     })
   }
@@ -120,6 +171,10 @@ const TodoList = () => {
     <>
       {/* Rendering Todos */}
       <div className="space-y-1">
+        <div className="mb-6 w-fit mx-auto">
+          <Button onClick={() => openAddModal()} loading={isAdding}>Post a New Todo</Button>
+        </div>
+
         {data?.todos?.length ? (data.todos.map((todo: ITodo) => {
           return <div key={todo.id} className="flex items-center justify-between hover:bg-gray-100 duration-300 rounded-md even:bg-gray-100 p-3">
             <p className="w-full font-semibold">{todo.title}</p>
@@ -157,6 +212,18 @@ const TodoList = () => {
           <div className="flex space-x-3 justify-end">
             <Button variant={"danger"} loading={isRemoving}>Yes, Remove</Button>
             <Button type="button" variant={"cancel"} onClick={() => closeRemoveModal()}>Cancel</Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Add a todo MODAL */}
+      <Modal isOpen={isAddModalOpen} closeModal={() => closeAddModal()} title="Add a New Todo">
+        <form className="space-y-3" onSubmit={(event) => handleAdding(event)}>
+          <Input name="title" value={addedTodo.title} onChange={(event) => handleOnchangeAddition(event)} />
+          <Textarea name="description" value={addedTodo.description || ''} onChange={(event) => handleOnchangeAddition(event)} />
+          <div className="flex space-x-3 justify-end">
+            <Button loading={isAdding}>Done</Button>
+            <Button type="button" variant={"cancel"} onClick={() => closeAddModal()}>Cancel</Button>
           </div>
         </form>
       </Modal>

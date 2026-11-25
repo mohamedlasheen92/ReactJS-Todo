@@ -11,7 +11,7 @@ export const registerFormData: IRegisterInput[] = [
   },
   {
     name: "password",
-    placeholder: "Email AdPassworddress",
+    placeholder: "Password",
   },
 ];
 
