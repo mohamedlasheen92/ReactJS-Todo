@@ -1,14 +1,14 @@
 import Button from "./ui/Button";
 import axiosInstance from "../config/axiosConfig";
-import {
-  useQuery,
-} from '@tanstack/react-query'
 import Skeleton from "./ui/Skeleton";
 import Modal from "./ui/Modal";
 import { useState, type ChangeEvent, type SubmitEvent } from "react";
 import Input from "./ui/Input";
 import Textarea from "./ui/TextArea";
 import type { ITodo } from "../interfaces";
+import useAuthenticatedQuery from "../hooks/useAuthenticatedQuery";
+import { fakerAZ } from '@faker-js/faker';
+
 
 
 const TodoList = () => {
@@ -34,45 +34,34 @@ const TodoList = () => {
     title: '',
     description: ''
   });
-  const [queryVersion, setQueryVersion] = useState<boolean>(false);
   const [isEditing, setIsEditing] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
 
   const dataStr = localStorage.getItem('loggedInUser');
   const userData = dataStr ? JSON.parse(dataStr) : null;
 
-  const { isPending, data } = useQuery({
-    queryKey: ['todos', `${queryVersion}`],
-    queryFn: async () => {
-      const response = await axiosInstance.get('/api/users/me?populate=todos', {
-        headers: {
-          Authorization: `Bearer ${userData?.jwt}`
-        }
-      })
-      return response.data;
+  const { isPending, data, refetch } = useAuthenticatedQuery({
+    queryKey: ['todo'],
+    url: "/api/users/me?populate=todos",
+    configObj: {
+      headers: {
+        Authorization: `Bearer ${userData.jwt}`
+      }
     }
   })
 
+
   // *** Handlers
 
-  // *** Update a Todo
+  // Edit Modal
   const closeEditModal = () => {
     setIsEditModalOpen(false);
   }
   const openEditModal = (todo: ITodo) => {
     setIsEditModalOpen(true);
     setUpdatedTodo(todo);
-  }
-  const closeAddModal = () => {
-    setIsAddModalOpen(false);
-  }
-  const openAddModal = () => {
-    setAddedTodo({
-      title: '',
-      description: ''
-    })
-    setIsAddModalOpen(true);
   }
   const handleEditing = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -85,7 +74,7 @@ const TodoList = () => {
         }
       })
       if (status === 200) {
-        setQueryVersion(!queryVersion);
+        refetch();
         closeEditModal();
       }
     } catch (error) {
@@ -93,6 +82,17 @@ const TodoList = () => {
     } finally {
       setIsEditing(false);
     }
+  }
+  // Add modal
+  const closeAddModal = () => {
+    setIsAddModalOpen(false);
+  }
+  const openAddModal = () => {
+    setAddedTodo({
+      title: '',
+      description: ''
+    })
+    setIsAddModalOpen(true);
   }
   const handleAdding = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -111,7 +111,7 @@ const TodoList = () => {
         }
       })
       if (status === 201) {
-        setQueryVersion(!queryVersion);
+        refetch();
         closeAddModal();
       }
     } catch (error) {
@@ -120,13 +120,6 @@ const TodoList = () => {
       setIsAdding(false);
     }
   }
-  const handleOnchange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = event.target;
-    setUpdatedTodo({
-      ...updatedTodo,
-      [name]: value
-    })
-  }
   const handleOnchangeAddition = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = event.target;
     setAddedTodo({
@@ -134,8 +127,7 @@ const TodoList = () => {
       [name]: value
     })
   }
-
-  // *** Remove a Todo
+  // Remove Modal
   const closeRemoveModal = () => {
     setIsRemoveModalOpen(false);
   }
@@ -154,7 +146,7 @@ const TodoList = () => {
         }
       })
       if (status === 204) {
-        setQueryVersion(!queryVersion);
+        refetch();
         closeRemoveModal();
       }
     } catch (error) {
@@ -164,15 +156,52 @@ const TodoList = () => {
     }
   }
 
+  const handleOnchange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = event.target;
+    setUpdatedTodo({
+      ...updatedTodo,
+      [name]: value
+    })
+  }
+
+
+  const generateTodo = async () => {
+    console.log("Generating Todos...");
+
+    try {
+      setIsGenerating(true);
+      for (let i = 0; i < 5; ++i) {
+        await axiosInstance.post(`/api/todos`,
+          {
+            data: {
+              title: fakerAZ.word.words(5), description: fakerAZ.lorem.paragraph(2), user: { "connect": userData.user.documentId }
+            }
+          }, {
+          headers: {
+            Authorization: `Bearer ${userData.jwt}`
+          }
+        })
+
+      }
+      refetch();
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setIsGenerating(false);
+    }
+
+
+  }
 
   if (isPending) return <Skeleton />;
 
   return (
     <>
       {/* Rendering Todos */}
-      <div className="space-y-1">
-        <div className="mb-6 w-fit mx-auto">
+      <div className="space-y-1 mb-20">
+        <div className="mb-6 w-fit flex items-center mx-auto space-x-3">
           <Button onClick={() => openAddModal()} loading={isAdding}>Post a New Todo</Button>
+          <Button onClick={() => generateTodo()} variant={"outline"} loading={isGenerating}>Generate Todos</Button>
         </div>
 
         {data?.todos?.length ? (data.todos.map((todo: ITodo) => {

@@ -3,14 +3,14 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { type HTMLAttributes, type ReactNode } from "react";
 
-const buttonVariants = cva("rounded-md font-medium text-white duration-300 dark:text-black cursor-pointer outline-none", {
+const buttonVariants = cva("rounded-md font-medium text-white duration-300 dark:text-black cursor-pointer outline-none disabled:cursor-not-allowed", {
   variants: {
     variant: {
       // ** FILLED
       default:
-        "bg-slate-900 dark:bg-indigo-600 dark:text-white dark:hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-indigo-400 disabled:hover:bg-indigo-400",
+        "bg-slate-900 dark:bg-indigo-600 dark:text-white dark:hover:bg-indigo-700 disabled:bg-indigo-400 disabled:hover:bg-indigo-400",
       danger:
-        "bg-red-900 dark:bg-[#c2344d] dark:text-white dark:hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-red-400 disabled:hover:bg-red-400",
+        "bg-red-900 dark:bg-[#c2344d] dark:text-white dark:hover:bg-red-700 disabled:bg-red-400 disabled:hover:bg-red-400",
       cancel:
         "border border-gray-200 bg-gray-300 text-gray-700 dark:bg-[#f5f5fa] dark:text-dark hover:bg-gray-400 dark:hover:bg-gray-200",
 
