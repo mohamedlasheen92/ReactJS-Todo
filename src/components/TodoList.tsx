@@ -165,12 +165,12 @@ const TodoList = () => {
   }
 
 
-  const generateTodo = async () => {
+  const generateTodos = async () => {
     console.log("Generating Todos...");
 
     try {
       setIsGenerating(true);
-      for (let i = 0; i < 5; ++i) {
+      for (let i = 0; i < 20; ++i) {
         await axiosInstance.post(`/api/todos`,
           {
             data: {
@@ -201,7 +201,7 @@ const TodoList = () => {
       <div className="space-y-1 mb-20">
         <div className="mb-6 w-fit flex items-center mx-auto space-x-3">
           <Button onClick={() => openAddModal()} loading={isAdding}>Post a New Todo</Button>
-          <Button onClick={() => generateTodo()} variant={"outline"} loading={isGenerating}>Generate Todos</Button>
+          <Button onClick={() => generateTodos()} variant={"outline"} loading={isGenerating}>Generate Todos</Button>
         </div>
 
         {data?.todos?.length ? (data.todos.map((todo: ITodo) => {
@@ -213,7 +213,7 @@ const TodoList = () => {
             </div>
           </div>
         }))
-          : <h3 className=" text-center text-2xl font-medium text-gray-500 dark:text-gray-400">No todos found</h3>}
+          : <h3 className=" text-center text-2xl font-medium text-gray-500 dark:text-gray-400 no-todos animate-bounce">No Todos Found</h3>}
       </div>
 
 

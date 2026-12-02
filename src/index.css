@@ -1,1 +1,11 @@
 @import "tailwindcss";
+
+.nav-link, .no-todos {
+  font-family: cursive;
+  /* font-size: 25px; */
+}
+.no-todos {
+  margin-top: 50px;
+  font-size: 30px;
+  text-decoration: underline;
+}

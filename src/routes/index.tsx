@@ -7,6 +7,7 @@ import PageNotFound from "../pages/PageNotFound";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 import Profile from "../pages/Profile";
+import Todos from "../pages/Todos";
 
 const dataStr = localStorage.getItem("loggedInUser");
 const userData = dataStr ? JSON.parse(dataStr) : null;
@@ -39,6 +40,11 @@ const router = createBrowserRouter(
         <Route path="profile"
           element={<ProtectedRoute isAllowed={isLoggedIn} redirectPath="/login" data={userData}>
             <Profile />
+          </ProtectedRoute>} />
+
+        <Route path="todos"
+          element={<ProtectedRoute isAllowed={isLoggedIn} redirectPath="/login" data={userData}>
+            <Todos />
           </ProtectedRoute>} />
       </Route>
 
