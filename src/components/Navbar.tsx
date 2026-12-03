@@ -9,8 +9,9 @@ const Navbar = () => {
     localStorage.removeItem("loggedInUser");
     location.reload();
   }
+
   return (
-    <nav className=" mx-auto mt-7 mb-20 bg-gray-200 rounded-md">
+    <nav className=" mx-auto mt-4 mb-14 bg-gray-200 rounded-md">
       <ul className="flex items-center justify-between  px-6 py-5 rounded-md mx-2">
         <li className=" duration-200 font-semibold text-2xl nav-link">
           <Link to="/">Home</Link>
