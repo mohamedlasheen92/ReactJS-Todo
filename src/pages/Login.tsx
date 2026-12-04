@@ -24,10 +24,8 @@ const Login = () => {
   })
   const onSubmit: SubmitHandler<ILoginInput> = async (data) => {
     setLoading(true);
-    console.log("Data: ", data)
     try {
       const resData = await axiosInstance.post('/api/auth/local', data);
-      console.log(resData);
       toast.success('Login successful! Redirecting you to the home page in 2 seconds.', {
         duration: 2000,
         style: {

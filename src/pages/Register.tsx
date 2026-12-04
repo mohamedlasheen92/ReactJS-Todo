@@ -28,10 +28,8 @@ const Register = () => {
   })
   const onSubmit: SubmitHandler<IRegisterInput> = async (data) => {
     setLoading(true);
-    console.log("Data: ", data)
     try {
-      const resData = await axiosInstance.post('/api/auth/local/register', data);
-      console.log(resData);
+      await axiosInstance.post('/api/auth/local/register', data);
       toast.success('Register successful! Redirecting you to the login page in 2 seconds.', {
         duration: 2000,
         style: {
@@ -86,7 +84,6 @@ const Register = () => {
     </div>
   })
 
-  console.log("Errors: ", errors);
   return (
     <div className="max-w-md lg:max-w-xl mx-auto">
       <h2 className="text-center mb-4 text-xl sm:text-3xl font-semibold">Register to get access!</h2>

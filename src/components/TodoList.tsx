@@ -96,7 +96,6 @@ const TodoList = () => {
   }
   const handleAdding = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    console.log(addedTodo);
     const { title, description } = addedTodo;
     try {
       setIsAdding(true);
@@ -174,7 +173,7 @@ const TodoList = () => {
         await axiosInstance.post(`/api/todos`,
           {
             data: {
-              title: fakerAZ.word.words(5), description: fakerAZ.lorem.paragraph(2), user: { "connect": userData.user.documentId }
+              title: fakerAZ.word.words(5), description: fakerAZ.lorem.paragraph(2), user: { "connect": [userData.user.documentId] }
             }
           }, {
           headers: {

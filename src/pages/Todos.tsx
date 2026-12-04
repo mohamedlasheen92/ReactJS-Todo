@@ -35,7 +35,6 @@ const Todos = () => {
   }
 
   const generateTodos = async () => {
-    console.log("Generating Todos...");
 
     try {
       setIsGenerating(true);
@@ -43,7 +42,7 @@ const Todos = () => {
         await axiosInstance.post(`/api/todos`,
           {
             data: {
-              title: fakerAZ.word.words(5), description: fakerAZ.lorem.paragraph(2), user: { "connect": userData.user.documentId }
+              title: fakerAZ.word.words(5), description: fakerAZ.lorem.paragraph(2), user: { "connect": [userData.user.documentId] }
             }
           }, {
           headers: {
