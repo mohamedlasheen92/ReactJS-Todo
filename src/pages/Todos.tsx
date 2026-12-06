@@ -1,10 +1,11 @@
-import { useState, type ChangeEvent } from "react";
+import { Fragment, useEffect, useState, type ChangeEvent } from "react";
 import Paginator from "../components/Paginator";
 import Skeleton from "../components/ui/Skeleton";
 import useAuthenticatedQuery from "../hooks/useAuthenticatedQuery";
 import axiosInstance from "../config/axiosConfig";
 import { fakerAZ } from "@faker-js/faker";
 import Button from "../components/ui/Button";
+import { initFlowbite } from "flowbite";
 
 
 const Todos = () => {
@@ -68,6 +69,10 @@ const Todos = () => {
     const val = event.target.value as "asc" | "desc";
     setSortBy(val);
   }
+  useEffect(() => {
+    initFlowbite();          // re-scan the DOM for data-popover, data-modal, and so on
+  });
+
   if (isPending) return <Skeleton showButtons={false} count={7} />;
 
   return (
@@ -89,10 +94,31 @@ const Todos = () => {
           </select>
         </div>
       </div>
-      {data?.data?.length ? (data.data.map(({ id, title }: { id: number, title: string }, index: number) => {
-        return <div key={id} className="flex items-center justify-between hover:bg-gray-100 duration-300 rounded-md even:bg-gray-100 p-3">
-          <p className="w-full font-semibold">{id} - {index + 1} - {title}</p>
-        </div>
+      {data?.data?.length ? (data.data.map(({ id, title, description }: { id: number, title: string, description: string }) => {
+        return <Fragment key={id}>
+          <div className="  hover:bg-gray-100 duration-300 rounded-md even:bg-gray-100 p-3">
+            <p className="w-fit font-semibold cursor-pointer" data-popover-target={`popover-todo-${id}`}
+              data-popover-trigger="hover"
+              data-popover-placement="top"
+            >{title}</p>
+            <div
+              data-popover
+              id={`popover-todo-${id}`}
+              role="tooltip"
+              className=" z-10 invisible inline-block w-60 text-xs bg-white border border-gray-200 rounded-lg shadow-lg opacity-0 transition-opacity duration-300 dark:bg-gray-800 dark:border-gray-600"
+            >
+              <div className="px-3 py-2 bg-gray-100 border-b border-gray-200 rounded-t-lg dark:bg-gray-700 dark:border-gray-600">
+                <h3 className="font-semibold text-gray-900 wrap-break-word dark:text-white">{title}</h3>
+              </div>
+              <div className="px-3 py-2">
+                <p className="text-gray-700 wrap-break-word line-clamp-6 dark:text-gray-300">
+                  {description || "No description"}
+                </p>
+              </div>
+              <div data-popper-arrow></div>
+            </div>
+          </div>
+        </Fragment>
       }))
         : <h3 className=" text-center text-2xl font-medium text-gray-500 dark:text-gray-400 no-todos animate-bounce">No Todos Found</h3>}
 

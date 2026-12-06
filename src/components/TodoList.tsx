@@ -2,12 +2,13 @@ import Button from "./ui/Button";
 import axiosInstance from "../config/axiosConfig";
 import Skeleton from "./ui/Skeleton";
 import Modal from "./ui/Modal";
-import { useState, type ChangeEvent, type SubmitEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type SubmitEvent } from "react";
 import Input from "./ui/Input";
 import Textarea from "./ui/TextArea";
 import type { ITodo } from "../interfaces";
 import useAuthenticatedQuery from "../hooks/useAuthenticatedQuery";
 import { fakerAZ } from '@faker-js/faker';
+import { initFlowbite } from "flowbite";
 
 
 
@@ -192,6 +193,9 @@ const TodoList = () => {
 
   }
 
+  useEffect(() => {
+    initFlowbite();          // re-scan the DOM for data-popover, data-modal, and so on
+  });
   if (isPending) return <Skeleton />;
 
   return (
@@ -204,15 +208,45 @@ const TodoList = () => {
         </div>
 
         {data?.todos?.length ? (data.todos.map((todo: ITodo) => {
-          return <div key={todo.id} className="flex items-center justify-between hover:bg-gray-100 duration-300 rounded-md even:bg-gray-100 p-3">
-            <p className="w-full font-semibold">{todo.title}</p>
-            <div className="flex items-center justify-end w-full space-x-3">
-              <Button size={"sm"} onClick={() => openEditModal(todo)}>Edit</Button>
-              <Button size={"sm"} variant={"danger"} onClick={() => openRemoveModal(todo)}>Remove</Button>
+          return (
+            <div key={todo.id} className="flex items-center justify-between hover:bg-gray-100 duration-300 rounded-md even:bg-gray-100 p-3">
+              <div className="w-full">
+                <p
+                  className="w-fit font-semibold cursor-pointer"
+                  data-popover-target={`popover-todo-${todo.id}`}
+                  data-popover-trigger="hover"
+                  data-popover-placement="top"
+                >
+                  {todo.title}
+                </p>
+
+                <div
+                  data-popover
+                  id={`popover-todo-${todo.id}`}
+                  role="tooltip"
+                  className="absolute z-10 invisible inline-block w-60 text-xs bg-white border border-gray-200 rounded-lg shadow-lg opacity-0 transition-opacity duration-300 dark:bg-gray-800 dark:border-gray-600"
+                >
+                  <div className="px-3 py-2 bg-gray-100 border-b border-gray-200 rounded-t-lg dark:bg-gray-700 dark:border-gray-600">
+                    <h3 className="font-semibold text-gray-900 wrap-break-word dark:text-white">{todo.title}</h3>
+                  </div>
+                  <div className="px-3 py-2">
+                    <p className="text-gray-700 wrap-break-word line-clamp-6 dark:text-gray-300">
+                      {todo.description || "No description"}
+                    </p>
+                  </div>
+                  <div data-popper-arrow></div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end w-full space-x-3">
+                <Button size={"sm"} onClick={() => openEditModal(todo)}>Edit</Button>
+                <Button size={"sm"} variant={"danger"} onClick={() => openRemoveModal(todo)}>Remove</Button>
+              </div>
             </div>
-          </div>
-        }))
-          : <h3 className=" text-center text-2xl font-medium text-gray-500 dark:text-gray-400 no-todos animate-bounce">No Todos Found</h3>}
+          );
+        })) : (
+          <h3 className="text-center text-2xl font-medium text-gray-500 dark:text-gray-400 no-todos animate-bounce">No Todos Found</h3>
+        )}
       </div>
 
 

@@ -22,8 +22,10 @@ const Login = () => {
   const { register, handleSubmit, formState: { errors } } = useForm<ILoginInput>({
     resolver: yupResolver(loginSchema)
   })
+
   const onSubmit: SubmitHandler<ILoginInput> = async (data) => {
     setLoading(true);
+
     try {
       const resData = await axiosInstance.post('/api/auth/local', data);
       toast.success('Login successful! Redirecting you to the home page in 2 seconds.', {
