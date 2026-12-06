@@ -8,9 +8,7 @@ const Profile = () => {
   }
 
   const initials = String(user.username).slice(0, 2).toUpperCase();
-  const memberSince = user.createdAt
-    ? new Date(user.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
-    : "-";
+  const memberSince = new Date(user.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
   return (
     <div className="mx-auto mb-20 w-full max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
