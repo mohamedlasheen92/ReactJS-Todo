@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const axiosInstance = axios.create({
-  baseURL: "http://localhost:1337",
+  baseURL: "https://strapi-todo-production-c5738523.up.railway.app",
   timeout: 1000,
 });
 
